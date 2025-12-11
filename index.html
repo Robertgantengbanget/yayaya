@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>REFF CALCULATOR — Dinamis (Tambah/Kurangi Baris & Kolom) — Fraction</title>
+  <!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>REFF CALCULATOR — Dinamis Fraction</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#f3f3f3;
+      --card:#ffffff;
+      --accent:#000000;
+      --border:#1a1a1a;
+      --softborder:#c7c7c7;
+    }
+
+    body{
+      margin:0;
+      padding:24px;
+      font-family:"JetBrains Mono", monospace;
+      background:var(--bg);
+      color:#000;
+    }
+
+    .container{
+      max-width:1200px;
+      margin:0 auto;
+      background:var(--card);
+      padding:28px;
+      border-radius:16px;
+      border:2px solid var(--border);
+      box-shadow:0 8px 25px rgba(0,0,0,0.10);
+    }
+
+    h1{
+      text-align:center;
+      text-transform:uppercase;
+      font-size:26px;
+      font-weight:800;
+      margin-bottom:24px;
+    }
+
+    /* toolbar */
+    .toolbar{
+      display:flex;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      gap:16px;
+      margin-bottom:20px;
+    }
+
+    .matrix-controls button,
+    .matrix-controls select{
+      padding:10px 14px;
+      border-radius:10px;
+      border:2px solid var(--accent);
+      background:white;
+      cursor:pointer;
+      font-weight:700;
+      transition:0.15s;
+    }
+
+    .matrix-controls button:hover{
+      background:black;
+      color:white;
+    }
+
+    /* grid wrapper */
+    .grid-wrapper{
+      border:2px solid var(--accent);
+      border-radius:14px;
+      padding:16px;
+      background:white;
+      box-shadow:0 4px 12px rgba(0,0,0,0.08);
+      margin-bottom:22px;
+    }
+
+    .matrix-grid{
+      display:inline-grid;
+      gap:12px;
+    }
+
+    .matrix-grid input{
+      width:90px;
+      padding:12px;
+      font-size:15px;
+      border-radius:10px;
+      border:2px solid var(--border);
+      background:white;
+      text-align:center;
+      transition:0.15s;
+    }
+
+    .matrix-grid input:focus{
+      outline:none;
+      box-shadow:0 0 6px rgba(0,0,0,0.20);
+      border-color:black;
+    }
+
+    /* buttons */
+    .btn-primary{
+      background:black;
+      color:white;
+      border:2px solid black;
+      padding:12px 24px;
+      border-radius:12px;
+      font-weight:900;
+      cursor:pointer;
+      transition:0.15s;
+    }
+
+    .btn-primary:hover{
+      background:white;
+      color:black;
+    }
+
+    .btn-ghost{
+      background:white;
+      border:2px solid black;
+      color:black;
+      padding:11px 20px;
+      border-radius:12px;
+      cursor:pointer;
+      transition:0.15s;
+      font-weight:700;
+    }
+
+    .btn-ghost:hover{
+      background:black;
+      color:white;
+    }
+
+    /* step output */
+    .step{
+      padding:18px;
+      background:white;
+      border:2px solid black;
+      border-radius:12px;
+      margin:18px 0;
+      box-shadow:0 4px 12px rgba(0,0,0,0.07);
+    }
+
+    table.matrix{
+      border-collapse:collapse;
+      margin:10px 0;
+    }
+
+    table.matrix td{
+      padding:10px 14px;
+      border:2px solid black;
+      border-radius:6px;
+      background:white;
+      font-weight:700;
+      min-width:42px;
+      text-align:center;
+    }
+
+    .box{
+      padding:12px 20px;
+      background:black;
+      color:white;
+      border-radius:10px;
+      margin:6px 6px 0 0;
+      display:inline-block;
+      font-weight:900;
+      font-size:18px;
+      border:2px solid black;
+    }
+
+    @media(max-width:760px){
+      .matrix-grid input{
+        width:65px;
+      }
+      .toolbar{
+        flex-direction:column;
+      }
+      .btn-primary{
+        width:100%;
+      }
+    }
+  </style>
+
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" defer></script>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>CALCULATOR</h1>
+
+  <div class="toolbar">
+    <div class="matrix-controls">
+      <button id="add-row">+</button>
+      <button id="remove-row">−</button>
+      <button id="add-col"></button>
+      <button id="remove-col"></button>
+    </div>
+
+    <div class="matrix-controls">
+      <label>Metode:</label>
+      <select id="method">
+        <option value="schur">Schur Complement</option>
+        <option value="gaussjordan">Gauss–Jordan</option>
+      </select>
+      <button id="solve" class="btn-primary">HITUNG</button>
+    </div>
+  </div>
+
+  <div class="grid-wrapper">
+    <div class="matrix-label"><b>Masukkan matriks A dan b:</b></div>
+    <div id="matrix-area"></div>
+  </div>
+
+  <div class="actions" style="text-align:center; margin-bottom:20px;">
+    <button id="reset" class="btn-ghost">Reset 3×3</button>
+    <button id="clear" class="btn-ghost">Kosongkan</button>
+  </div>
+
+  <div id="hasil"></div>
+</div>
+
+<script>
+/* ==========================
+   Fraction class (aritmetika rasional)
+   ========================== */
+function gcd(a,b){
+  a = Math.abs(a); b = Math.abs(b);
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return 1;
+  while (b !== 0){
+    const t = a % b;
+    a = b; b = t;
+  }
+  return Math.abs(a);
+}
+class Fraction {
+  constructor(num, den=1){
+    if (den === 0) throw new Error("Denominator cannot be zero");
+    // ensure integer numerator/denominator
+    if (!Number.isInteger(num) || !Number.isInteger(den)){
+      // convert floats to rational by scaling
+      const s = Fraction._fromFloatAsFraction(num);
+      const t = Fraction._fromFloatAsFraction(den);
+      num = s.num * t.den;
+      den = s.den * t.num;
+    }
+    if (den < 0){ num = -num; den = -den; }
+    const g = gcd(num, den) || 1;
+    this.n = Math.trunc(num / g);
+    this.d = Math.trunc(den / g);
+  }
+
+  static _fromFloatAsFraction(x){
+    // convert float to fraction num/den with limited precision
+    if (Number.isInteger(x)) return {num: x, den: 1};
+    const s = String(x);
+    if (s.indexOf('e') !== -1 || s.indexOf('E') !== -1){
+      // fallback: use decimal representation via toFixed
+      const sf = Number(x).toFixed(10);
+      return Fraction._fromDecimalString(sf);
+    }
+    if (s.indexOf('.') >= 0) return Fraction._fromDecimalString(s);
+    return {num: Number(x), den: 1};
+  }
+  static _fromDecimalString(s){
+    if (s.indexOf('.') < 0) return {num: parseInt(s,10), den:1};
+    const neg = s.startsWith('-');
+    if (neg) s = s.slice(1);
+    const parts = s.split('.');
+    const intPart = parts[0] || '0';
+    const fracPart = parts[1] || '0';
+    const den = Math.pow(10, fracPart.length);
+    const num = parseInt(intPart,10) * den + parseInt(fracPart,10);
+    return {num: neg ? -num : num, den};
+  }
+
+  static fromNumber(x){
+    if (x instanceof Fraction) return x;
+    if (typeof x === 'string'){
+      // allow "3/4" or decimal string
+      if (x.includes('/')){
+        const parts = x.split('/');
+        const a = parseInt(parts[0].trim(),10);
+        const b = parseInt(parts[1].trim(),10);
+        return new Fraction(a,b);
+      } else {
+        const f = Fraction._fromFloatAsFraction(Number(x));
+        return new Fraction(f.num, f.den);
+      }
+    }
+    if (typeof x === 'number'){
+      const f = Fraction._fromFloatAsFraction(x);
+      return new Fraction(f.num, f.den);
+    }
+    return new Fraction(0,1);
+  }
+
+  clone(){ return new Fraction(this.n, this.d); }
+
+  add(other){
+    other = Fraction.fromNumber(other);
+    const num = this.n * other.d + other.n * this.d;
+    const den = this.d * other.d;
+    return new Fraction(num, den);
+  }
+  sub(other){
+    other = Fraction.fromNumber(other);
+    const num = this.n * other.d - other.n * this.d;
+    const den = this.d * other.d;
+    return new Fraction(num, den);
+  }
+  mul(other){
+    other = Fraction.fromNumber(other);
+    return new Fraction(this.n * other.n, this.d * other.d);
+  }
+  div(other){
+    other = Fraction.fromNumber(other);
+    if (other.n === 0) throw new Error("Division by zero fraction");
+    return new Fraction(this.n * other.d, this.d * other.n);
+  }
+  neg(){ return new Fraction(-this.n, this.d); }
+  isZero(){ return this.n === 0; }
+  equals(other){
+    other = Fraction.fromNumber(other);
+    return this.n === other.n && this.d === other.d;
+  }
+  abs(){
+    return new Fraction(Math.abs(this.n), this.d);
+  }
+  valueOf(){ return this.n / this.d; }
+  toString(){
+    if (this.d === 1) return String(this.n);
+    return `${this.n}/${this.d}`;
+  }
+}
+
+/* UTILITY */
+function cleanZeroFrac(fr){ return fr.isZero() ? new Fraction(0,1) : fr; }
+
+/* STATE */
+let n = 3;              // ukuran matriks (n x n)
+const MAX_N = 8;
+const MIN_N = 1;
+
+/* ELEMENTS */
+const matrixArea = document.getElementById('matrix-area');
+const sizeLabel = document.getElementById('size-label');
+const hasilDiv = document.getElementById('hasil');
+
+/* INISIALISASI */
+function buildMatrixUI(){
+  matrixArea.innerHTML = '';
+  const grid = document.createElement('div');
+  grid.className = 'matrix-grid';
+  grid.style.gridTemplateColumns = `repeat(${n + 1}, auto)`;
+
+  // header labels (use simple col labels without a1_1 etc)
+  for (let j=0;j<n;j++){
+    const lbl = document.createElement('div');
+    lbl.style.textAlign='center';
+    lbl.style.fontWeight='700';
+    lbl.style.margin='0 6px 6px 6px';
+    lbl.textContent = `a${j+1}`;
+    grid.appendChild(lbl);
+  }
+  const lblb = document.createElement('div');
+  lblb.style.textAlign='center';
+  lblb.style.fontWeight='700';
+  lblb.style.margin='0 6px 6px 6px';
+  lblb.textContent = 'b';
+  grid.appendChild(lblb);
+
+  for (let i=0;i<n;i++){
+    for (let j=0;j<n;j++){
+      const inp = document.createElement('input');
+      inp.type = 'number';
+      inp.step = 'any';
+      inp.value = defaultValueFor(i,j);
+      inp.id = `cell-${i}-${j}`;
+      inp.title = `A[${i+1},${j+1}]`;
+      grid.appendChild(inp);
+    }
+    const inpb = document.createElement('input');
+    inpb.type='number';
+    inpb.step='any';
+    inpb.value = defaultB(i);
+    inpb.id = `b-${i}`;
+    inpb.title = `b[${i+1}]`;
+    grid.appendChild(inpb);
+  }
+
+  matrixArea.appendChild(grid);
+  updateSizeLabel();
+}
+
+function updateSizeLabel(){
+  sizeLabel.textContent = `${n} × ${n}`;
+}
+
+/* Default values for n=3 */
+function defaultValueFor(i,j){
+  if (n===3){
+    const defaultA = [
+      [1,1,1],
+      [3,1,-3],
+      [1,-2,-5]
+    ];
+    return defaultA[i][j] ?? 0;
+  }
+  return 0;
+}
+function defaultB(i){
+  if (n===3){
+    return [1,5,10][i] ?? 0;
+  }
+  return 0;
+}
+
+/* Kontrol tambah / kurang */
+document.getElementById('add-row').addEventListener('click', ()=>{ if (n >= MAX_N) return alert(`Maksimum ${MAX_N} baris/kolom.`); n++; buildMatrixUI(); });
+document.getElementById('remove-row').addEventListener('click', ()=>{ if (n <= MIN_N) return alert(`Minimal ${MIN_N} baris/kolom.`); n--; buildMatrixUI(); });
+document.getElementById('add-col').addEventListener('click', ()=>{ if (n >= MAX_N) return alert(`Maksimum ${MAX_N} baris/kolom.`); n++; buildMatrixUI(); });
+document.getElementById('remove-col').addEventListener('click', ()=>{ if (n <= MIN_N) return alert(`Minimal ${MIN_N} baris/kolom.`); n--; buildMatrixUI(); });
+
+document.getElementById('reset').addEventListener('click', ()=>{ n = 3; buildMatrixUI(); });
+document.getElementById('clear').addEventListener('click', ()=>{
+  for (let i=0;i<n;i++){
+    for (let j=0;j<n;j++){
+      const el = document.getElementById(`cell-${i}-${j}`);
+      if (el) el.value = 0;
+    }
+    const eb = document.getElementById(`b-${i}`);
+    if (eb) eb.value = 0;
+  }
+  hasilDiv.innerHTML = '';
+});
+
+/* Ambil matriks dari input sebagai Fraction */
+function readMatrixAndB(){
+  const A = Array.from({length:n}, ()=>Array(n).fill(new Fraction(0,1)));
+  const b = Array(n).fill(new Fraction(0,1));
+  for (let i=0;i<n;i++){
+    for (let j=0;j<n;j++){
+      const el = document.getElementById(`cell-${i}-${j}`);
+      const val = el ? el.value : 0;
+      A[i][j] = Fraction.fromNumber(Number(val) || 0);
+    }
+    const eb = document.getElementById(`b-${i}`);
+    const valb = eb ? eb.value : 0;
+    b[i] = Fraction.fromNumber(Number(valb) || 0);
+  }
+  return {A,b};
+}
+
+/* RENDERING matriks (menggunakan toString dari Fraction) */
+function renderMatrixHTML(A){
+  const rows = A.map(r => `<tr>${r.map(c=>`<td>${(c instanceof Fraction) ? c.toString() : Fraction.fromNumber(c).toString()}</td>`).join('')}</tr>`).join('');
+  return `<table class="matrix">${rows}</table>`;
+}
+function renderAugmentedHTML(A,b){
+  const rows = A.map((r,i)=>{
+    const left = r.map(c=>`<td>${(c instanceof Fraction) ? c.toString() : Fraction.fromNumber(c).toString()}</td>`).join('');
+    const right = `<td style="border-left:2px solid #000;padding-left:10px;">${(b[i] instanceof Fraction) ? b[i].toString() : Fraction.fromNumber(b[i]).toString()}</td>`;
+    return `<tr>${left}${right}</tr>`;
+  }).join('');
+  return `<table class="matrix">${rows}</table>`;
+}
+
+/* ==========================
+   SOLVERS menggunakan Fraction
+   ========================== */
+
+/* 1) GAUSS-JORDAN (umum) - menampilkan langkah dalam pecahan */
+function solveGaussJordan(Aorig, borig){
+  // convert to fractions
+  const A = Aorig.map(row => row.map(v => Fraction.fromNumber(v)));
+  const b = borig.map(v => Fraction.fromNumber(v));
+  const mat = A.map((r,i)=> r.concat([b[i]])); // n x (n+1)
+
+  let html = `<div class="step"><b>Soal (augmented):</b><br>${renderAugmentedHTML(A,b)}</div>`;
+  html += `<div class="step"><b>Proses Gauss–Jordan (langkah demi langkah):</b><br>`;
+
+  for (let col=0; col<n; col++){
+    // partial pivot: cari row dengan nilai absolut terbesar pada kolom col
+    let maxRow = col;
+    for (let r=col+1;r<n;r++){
+      if (Math.abs(mat[r][col].valueOf()) > Math.abs(mat[maxRow][col].valueOf())) maxRow = r;
+    }
+    if (maxRow !== col){
+      [mat[col], mat[maxRow]] = [mat[maxRow], mat[col]];
+      html += `<div><b>Tukar baris ${col+1} dan ${maxRow+1} (partial pivot):</b><br>${renderAugmentedHTML(mat.map(r=>r.slice(0,n)), mat.map(r=>r[n]))}</div><br>`;
+    }
+
+    const pivot = mat[col][col];
+    if (pivot.isZero()){
+      html += `<div style="color:red;font-weight:bold;">ERROR: Pivot pada kolom ${col+1} = 0 → sistem singular atau tidak ada solusi unik.</div>`;
+      html += `</div>`;
+      return {html, ok:false};
+    }
+
+    // normalize pivot row (make pivot = 1)
+    if (!pivot.equals(new Fraction(1,1))){
+      for (let j=col;j<=n;j++){
+        mat[col][j] = mat[col][j].div(pivot);
+      }
+      html += `<div><b>Normalisasi Baris ${col+1} (pivot → 1):</b><br>${renderAugmentedHTML(mat.map(r=>r.slice(0,n)), mat.map(r=>r[n]))}</div><br>`;
+    }
+
+    // eliminate other rows
+    for (let r=0;r<n;r++){
+      if (r===col) continue;
+      const factor = mat[r][col].clone();
+      if (!factor.isZero()){
+        for (let j=col;j<=n;j++){
+          mat[r][j] = mat[r][j].sub(factor.mul(mat[col][j]));
+        }
+        html += `<div><b>Eliminasi kolom ${col+1} pada Baris ${r+1} (−${factor.toString()}×Baris ${col+1}):</b><br>${renderAugmentedHTML(mat.map(r2=>r2.slice(0,n)), mat.map(r2=>r2[n]))}</div><br>`;
+      }
+    }
+  }
+
+  // ambil solusi
+  const sol = mat.map(r => cleanZeroFrac(r[n]));
+  html += `</div>`;
+  html += `<div class="step"><b>Solusi akhir:</b><br>`;
+  html += sol.map((v,i)=>`<div class="box" style="display:inline-block;margin:6px 6px 6px 0;">x<sub>${i+1}</sub> = ${v.toString()}</div>`).join('');
+  html += `</div>`;
+  return {html, ok:true, sol};
+}
+
+/* 2) SCHUR COMPLEMENT (partisi 1 × (n-1)) menggunakan Fraction */
+function solveSchur(Aorig, borig){
+  const A = Aorig.map(row => row.map(v => Fraction.fromNumber(v)));
+  const b = borig.map(v => Fraction.fromNumber(v));
+
+  if (n < 2){
+    const x0 = b[0].div(A[0][0]);
+    if (!isFinite(x0.valueOf())) return {html:`<div style="color:red;">ERROR: A[0][0] = 0</div>`, ok:false};
+    const html = `<div class="step"><b>n=1 → solusi langsung:</b><br><div class="box">x = ${x0.toString()}</div></div>`;
+    return {html, ok:true, sol:[x0]};
+  }
+
+  const c11 = A[0][0];
+  if (c11.isZero()){
+    return {html:`<div class="step" style="color:red;font-weight:bold;">ERROR: c11 (A[1,1]) = 0 → Schur Complement tidak bisa langsung digunakan. Gunakan Gauss–Jordan atau tukar baris.</div>`, ok:false};
+  }
+
+  const m = n - 1;
+  const c12 = Array.from({length:m}, (_,j) => A[0][j+1].clone()); // 1 x m
+  const c21 = Array.from({length:m}, (_,i) => A[i+1][0].clone()); // m x 1
+  const c22 = Array.from({length:m}, (_,i) => Array.from({length:m}, (_,j) => A[i+1][j+1].clone()));
+  const b1 = b[0].clone();
+  const b2 = b.slice(1).map(v => v.clone());
+
+  let html = `<div class="step"><b>Partisi A dan b:</b><br>`;
+  html += `c11 = ${c11.toString()} &nbsp;&nbsp; c12 = ${renderMatrixHTML([c12.map(v=>v.clone())])} &nbsp;&nbsp; c21 = ${renderMatrixHTML(c21.map(v=>[v.clone()]))}<br>`;
+  html += `c22 = ${renderMatrixHTML(c22)} &nbsp;&nbsp; b1 = ${b1.toString()} &nbsp;&nbsp; b2 = ${renderMatrixHTML(b2.map(v=>[v.clone()]))}`;
+  html += `</div>`;
+
+  const invc11 = new Fraction(1,1).div(c11);
+  html += `<div class="step"><b>Hitung c21 * c11^{-1} * c12 dan Schur complement c22':</b><br>`;
+  const T = c21.map(v => v.mul(invc11)); // (m x 1)
+  const P = Array.from({length:m},(_,i)=>Array.from({length:m},(_,j)=>T[i].mul(c12[j]))); // outer product
+  const c22prime = Array.from({length:m},(_,i)=>Array.from({length:m},(_,j)=>cleanZeroFrac(c22[i][j].sub(P[i][j]))));
+  html += `c11^{-1} = ${invc11.toString()}<br>`;
+  html += `c21 * c11^{-1} = ${renderMatrixHTML(T.map(v=>[v.clone()]))}<br>`;
+  html += `c21*c11^{-1}*c12 = ${renderMatrixHTML(P)}<br>`;
+  html += `c22' = c22 − c21*c11^{-1}*c12 = ${renderMatrixHTML(c22prime)}`;
+  html += `</div>`;
+
+  // b2'
+  const q = T.map(v => v.mul(b1)); // m
+  const b2prime = b2.map((v,i)=>cleanZeroFrac(v.sub(q[i])));
+  html += `<div class="step"><b>Hitung b2' = b2 − c21*c11^{-1}*b1:</b><br>`;
+  html += `c21*c11^{-1}*b1 = ${renderMatrixHTML(q.map(v=>[v.clone()]))}<br>`;
+  html += `b2' = ${renderMatrixHTML(b2prime.map(v=>[v.clone()]))}</div>`;
+
+  // Selesaikan c22' * x_reduced = b2' dengan Gauss-Jordan (kecil)
+  html += `<div class="step"><b>Selesaikan sistem (c22') · x_reduced = b2' dengan Gauss–Jordan:</b><br>`;
+  // buat mat kecil
+  const mat = c22prime.map((row,i)=> row.map(v => v.clone()).concat([b2prime[i].clone()]));
+  for (let col=0; col<m; col++){
+    // pivot
+    let maxRow = col;
+    for (let r = col+1; r<m; r++){
+      if (Math.abs(mat[r][col].valueOf()) > Math.abs(mat[maxRow][col].valueOf())) maxRow = r;
+    }
+    if (maxRow !== col){
+      [mat[col], mat[maxRow]] = [mat[maxRow], mat[col]];
+      html += `<div>Tukar baris ${col+1} dan ${maxRow+1} (pivot kecil):<br>${renderAugmentedHTML(mat.map(r=>r.slice(0,m)), mat.map(r=>r[m]))}</div><br>`;
+    }
+    const pivot = mat[col][col];
+    if (pivot.isZero()){
+      html += `<div style="color:red;font-weight:bold;">ERROR: c22' singular → tidak ada solusi unik pada bagian tereduksi. Gunakan Gauss–Jordan penuh.</div>`;
+      return {html, ok:false};
+    }
+    // normalize
+    for (let j=col;j<=m;j++) mat[col][j] = mat[col][j].div(pivot);
+    html += `<div>Normalisasi baris ${col+1}:<br>${renderAugmentedHTML(mat.map(r=>r.slice(0,m)), mat.map(r=>r[m]))}</div><br>`;
+    // eliminate
+    for (let r=0;r<m;r++){
+      if (r===col) continue;
+      const factor = mat[r][col].clone();
+      if (!factor.isZero()){
+        for (let j=col;j<=m;j++){
+          mat[r][j] = mat[r][j].sub(factor.mul(mat[col][j]));
+        }
+        html += `<div>Eliminasi pada baris ${r+1} (−${factor.toString()}×Baris ${col+1}):<br>${renderAugmentedHTML(mat.map(r2=>r2.slice(0,m)), mat.map(r2=>r2[m]))}</div><br>`;
+      }
+    }
+  }
+  const x_reduced = mat.map(r => cleanZeroFrac(r[m]));
+  html += `<div class="step"><b>Solusi sementara (x_reduced):</b><br>${renderMatrixHTML(x_reduced.map(v=>[v.clone()]))}</div>`;
+
+  // x1 = (b1 - c12·x_reduced) / c11
+  let dot = new Fraction(0,1);
+  for (let i=0;i<m;i++) dot = dot.add(c12[i].mul(x_reduced[i]));
+  const x1 = cleanZeroFrac(b1.sub(dot).div(c11));
+  const sol = [x1].concat(x_reduced);
+
+  html += `<div class="step"><b>Cari x1:</b><br>`;
+  html += `x1 = (b1 − c12·x_reduced) / c11 = (${b1.toString()} − ${dot.toString()}) / ${c11.toString()} = <div class="box">x1 = ${x1.toString()}</div></div>`;
+
+  html += `<div class="step"><b>Solusi akhir (semua variabel):</b><br>`;
+  html += sol.map((v,i)=>`<div class="box" style="display:inline-block;margin:6px 6px 6px 0;">x<sub>${i+1}</sub> = ${v.toString()}</div>`).join('');
+  html += `</div>`;
+
+  return {html, ok:true, sol};
+}
+
+/* EVENT SOLVE */
+document.getElementById('solve').addEventListener('click', ()=>{
+  hasilDiv.innerHTML = '';
+  const {A,b} = readMatrixAndB();
+  const method = document.getElementById('method').value;
+
+  if (method === 'gaussjordan'){
+    const res = solveGaussJordan(A,b);
+    hasilDiv.innerHTML = res.html;
+  } else {
+    const res = solveSchur(A,b);
+    hasilDiv.innerHTML = res.html;
+    if (!res.ok){
+      const askFallback = confirm('Schur gagal (mis. c11=0 atau singular). Jalankan Gauss–Jordan sebagai fallback?');
+      if (askFallback){
+        const fallback = solveGaussJordan(A,b);
+        hasilDiv.innerHTML += `<div class="step" style="border-left-color:#e67e22;"><b>Fallback: Gauss–Jordan</b><br>${fallback.html}</div>`;
+      }
+    }
+  }
+
+  if (window.MathJax) MathJax.typesetPromise().catch(()=>{});
+});
+
+/* INIT */
+buildMatrixUI();
+
+</script>
+</body>
+</html>
